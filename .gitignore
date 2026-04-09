@@ -1,0 +1,17 @@
+# Local AI/tooling metadata
+.claude/
+.codemie/
+
+# Terraform working directories
+.terraform/
+**/.terraform/
+
+# Environment files (secrets)
+.env
+.env.*
+*.env
+*.env.*
+
+# Terraform variable files (often contain secrets)
+*.tfvars
+*.tfvars.json

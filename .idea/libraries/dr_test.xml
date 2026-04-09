@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="dr-test">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/infra/modules/networking/lambda-test/build/dr-test.zip!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

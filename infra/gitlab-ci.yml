@@ -1,0 +1,86 @@
+image: hashicorp/terraform:1.8.5
+
+stages:
+  - validate
+  - plan
+  - apply
+
+variables:
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+  TF_ROOT: "."
+
+default:
+  before_script:
+    - terraform version
+    - cd "$TF_ROOT"
+
+validate:
+  stage: validate
+  script:
+    - terraform fmt -check -recursive
+    - terraform init -backend=false
+    - terraform validate
+
+plan-dev:
+  stage: plan
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+  script:
+    - terraform init
+    - terraform plan -var-file="environments/dev/terraform.tfvars" -out="dev.tfplan"
+  artifacts:
+    paths:
+      - dev.tfplan
+    expire_in: 1 day
+
+apply-dev:
+  stage: apply
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+      when: manual
+  script:
+    - terraform init
+    - terraform apply -auto-approve -var-file="environments/dev/terraform.tfvars"
+
+plan-prod:
+  stage: plan
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  script:
+    - terraform init
+    - terraform plan -var-file="environments/prod/terraform.tfvars" -out="prod.tfplan"
+  artifacts:
+    paths:
+      - prod.tfplan
+    expire_in: 1 day
+
+apply-prod:
+  stage: apply
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: manual
+  script:
+    - terraform init
+    - terraform apply -auto-approve -var-file="environments/prod/terraform.tfvars"
+
+plan-dr:
+  stage: plan
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dr"'
+  script:
+    - terraform init
+    - terraform plan -var-file="environments/dr/terraform.tfvars" -out="dr.tfplan"
+  artifacts:
+    paths:
+      - dr.tfplan
+    expire_in: 1 day
+
+apply-dr:
+  stage: apply
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dr"'
+      when: manual
+  script:
+    - terraform init
+    - terraform apply -auto-approve -var-file="environments/dr/terraform.tfvars"
